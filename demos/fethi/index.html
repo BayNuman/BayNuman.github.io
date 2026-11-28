@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>İstanbul'un Fethi 1453 • Canlı Yayın Demo</title>
+    <script type="module" crossorigin src="./assets/index-DAyYa9LH.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B1dY8ozY.css">
+  </head>
+  <body>
+    <main class="viewport-wrapper">
+      <section class="phone-frame" id="phone-frame">
+        <!-- 3D Three.js Vertical Stage -->
+        <div id="stage-container" class="stage-container"></div>
+
+        <!-- HUD Overlay -->
+        <div class="hud-layer">
+          <!-- Top Header + Non-Overlapping Stacked Banners -->
+          <header class="hud-top">
+            <div class="status-row">
+              <div class="badge siege-badge" id="siege-badge">SEFER #1 • YÜRÜYÜŞ</div>
+              <div class="badge bonus-badge hidden" id="bonus-badge">⚔️ +0%</div>
+              <div class="badge conn-badge sim" id="conn-badge">
+                <span class="dot"></span>
+                <span id="conn-text">Simülasyon</span>
+              </div>
+              <button class="badge hint-btn" id="sound-btn" title="Tüm Sesleri Aç/Kapat">
+                🔇 Ses
+              </button>
+              <button class="badge hint-btn sound-on" id="mehter-btn" title="Arka Plan Mehter Marşını Aç/Kapat">
+                🥁
+              </button>
+              <button class="badge hint-btn" id="cycle-cam-btn" title="Kamera Açısı Değiştir (C)">
+                🚁 Açı
+              </button>
+              <button class="badge hint-btn" id="toggle-test-btn" title="Test Paneli (H)">
+                [H]
+              </button>
+            </div>
+
+            <div class="hud-top-stack">
+              <!-- 3-Second Viral FYP Hook Pill -->
+              <div class="hook-banner" id="hook-banner">
+                🪙 İLK HEDİYE / JETON GELİNCE GEMİ ÇEKİLİR &amp; YÜRÜYÜŞ BAŞLAR!
+              </div>
+
+              <!-- Active Story Beat Countdown Strip -->
+              <div class="story-banner hidden" id="story-banner">
+                <span class="story-title" id="story-title">⛓️ HALİÇ ZİNCİRİ</span>
+                <span class="story-timer" id="story-timer">20s</span>
+              </div>
+
+              <!-- Royal Ferman / Announcement Banner -->
+              <div class="ferman-banner hidden" id="ferman-banner">
+                <div class="ferman-ornament">❖</div>
+                <div class="ferman-content">
+                  <div class="ferman-title" id="ferman-title">PADİŞAH FERMANI</div>
+                  <div class="ferman-msg" id="ferman-msg"></div>
+                </div>
+                <div class="ferman-ornament">❖</div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Major Makam / Throne Takeover Callout -->
+          <div class="throne-callout hidden" id="throne-callout">
+            <div class="throne-icon" id="throne-icon">👑</div>
+            <div class="throne-kicker" id="throne-kicker">BÜYÜK MAKAM DEĞİŞİMİ</div>
+            <div class="throne-winner" id="throne-winner">Fatih Ordusu</div>
+            <div class="throne-detail" id="throne-detail"></div>
+          </div>
+
+          <!-- Vertical Left Edge Bar: İstanbul Surları -->
+          <div class="side-bar side-bar-left">
+            <div class="v-label">🏰<span>SUR</span></div>
+            <div class="v-track">
+              <div class="v-fill wall-vfill" id="wall-hp-fill" style="height: 100%"></div>
+            </div>
+            <div class="v-val" id="wall-hp-text">6.0k</div>
+          </div>
+
+          <!-- Vertical Right Edge Bar: Yürüyüş / Kadırga -->
+          <div class="side-bar side-bar-right">
+            <div class="v-label" id="secondary-bar-label">🐎<span>YOL</span></div>
+            <div class="v-track">
+              <div class="v-fill march-vfill" id="ship-progress-fill" style="height: 0%"></div>
+            </div>
+            <div class="v-val" id="ship-progress-text">%0</div>
+          </div>
+
+          <!-- Bottom Stack: Leaderboard, Live Ticker, Seferberlik Bar & Action Legend -->
+          <footer class="hud-bottom">
+            <aside class="hud-side-left">
+              <div class="leaderboard-card">
+                <div class="panel-title">⚔️ ORDU & TAHT SIRALAMASI</div>
+                <ul class="leaderboard-list" id="leaderboard-list">
+                  <li class="lb-empty">Destek bekleniyor...</li>
+                </ul>
+              </div>
+            </aside>
+            <div class="combo-toast hidden" id="combo-toast"></div>
+            <div class="event-feed" id="event-feed"></div>
+            <div class="fervor-wrap" id="fervor-wrap">
+              <div class="fervor-label" id="fervor-label">🔥 MEHTER SEFERBERLİĞİ (2X)</div>
+              <div class="fervor-track">
+                <div class="fervor-fill" id="fervor-fill" style="width: 0%"></div>
+              </div>
+              <div class="fervor-pct" id="fervor-pct">%0</div>
+            </div>
+            <div class="cta-strip">
+              <span>❤️ Beğeni: Halat Tut</span>
+              <span>💬 Yorum: Saflara Katıl</span>
+              <span>🌹 Jeton: Gemi Çek &amp; Top</span>
+              <span>👑 Büyük: Dört Nala &amp; Yaylım</span>
+            </div>
+          </footer>
+
+          <!-- 1453 Fetih Hatırası 4-Hero Victory Overlay -->
+          <div class="victory-overlay hidden" id="victory-overlay">
+            <div class="victory-card">
+              <div class="victory-crescent">☪</div>
+              <h1 class="victory-title">İSTANBUL FETHEDİLDİ!</h1>
+              <p class="victory-sub" id="victory-participants">⚔️ Kahramanlar Yan Yana İstanbul'u Fethetti</p>
+              <div class="victory-grid">
+                <div class="v-hero">
+                  <span class="v-role">👑 Başkomutan</span>
+                  <strong id="v-commander">Fatih Ordusu</strong>
+                </div>
+                <div class="v-hero">
+                  <span class="v-role">🚩 Ulubatlı Hasan</span>
+                  <strong id="v-ulubatli">Fatih Ordusu</strong>
+                </div>
+                <div class="v-hero">
+                  <span class="v-role">🐎 Öncü Akıncı</span>
+                  <strong id="v-march">Fatih Ordusu</strong>
+                </div>
+                <div class="v-hero">
+                  <span class="v-role">⛵ Kadırga Reisi</span>
+                  <strong id="v-galley">Fatih Ordusu</strong>
+                </div>
+              </div>
+              <div class="victory-countdown">
+                Yeni sefer <span id="victory-timer">10</span> sn içinde başlıyor...
+              </div>
+            </div>
+          </div>
+
+          <!-- Dev Test Panel (Toggle with H) -->
+          <div class="test-panel" id="test-panel">
+            <div class="test-header">
+              <span>🛠️ Yayın Simülasyonu</span>
+              <button class="test-close" id="test-close-btn">✕</button>
+            </div>
+            <label class="test-input-label">
+              İzleyici Adı:
+              <input
+                type="text"
+                id="sim-username"
+                value=""
+                maxlength="24"
+                placeholder="Boş: rastgele izleyici"
+              />
+            </label>
+            <div class="test-buttons">
+              <button class="sim-btn like" data-sim="like" title="Beğeni: halat tut / kadırga çek">❤️ Beğeni</button>
+              <button class="sim-btn comment" data-sim="comment" title="Yorum: saflara katıl">💬 Yorum</button>
+              <button class="sim-btn small" data-sim="smallGift" title="Küçük jeton: gemi çek / top ateşle">🌹 Jeton</button>
+              <button class="sim-btn combo" data-sim="combo" title="Kombo jeton (18x)">🔥 Kombo</button>
+              <button class="sim-btn big wide" data-sim="bigGift" title="Büyük jeton: dört nala / yaylım ateşi">👑 Büyük Jeton</button>
+              <button class="sim-btn phase" data-sim="nextPhase" title="Surlara geç (faz 2)">⚡ Surlar</button>
+              <button class="sim-btn breach" data-sim="breach" title="Surları yık (fetih)">💥 Fetih</button>
+              <button class="sim-btn reset" data-sim="leave" title="Saftan ayrıl">👋 Ayrıl</button>
+              <button class="sim-btn reset" data-sim="reset" title="Seferi sıfırla">🔄 Sıfırla</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </body>
+</html>

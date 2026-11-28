@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fisler\u002F[slug]","\u002Flab\u002F[eco]"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

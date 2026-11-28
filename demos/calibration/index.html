@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kalibrasyon demosu (sentetik)</title>
+<!-- Bağımlılıksız sentetik Tip A demo (T-5). 2D canvas yok: DOM + CSS. Renkler calibration-telemetry tokenları (WORLD_BIBLE §3.8). -->
+<style>
+  :root { color-scheme: dark; --bg: oklch(0.185 0.008 230); --surface: oklch(0.225 0.01 230); --ink: oklch(0.93 0.008 230);
+    --muted: oklch(0.72 0.012 230); --accent: oklch(0.8 0.15 75); --on-accent: oklch(0.185 0.008 230); --trace: oklch(0.62 0.05 230); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 14px/1.5 ui-monospace, monospace; }
+  h1 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  p { margin: 0 0 16px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  button.cell { appearance: none; height: 72px; border: 1px solid var(--trace); background: var(--surface); color: var(--muted); font: inherit; cursor: pointer; }
+  button.cell[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  button.cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  output { display: block; margin-top: 16px; color: var(--ink); }
+</style>
+</head>
+<body>
+  <h1>Kalibrasyon paneli — sentetik</h1>
+  <p>12 hücre = kabuk grid'inin 12 sütunu. Hücreye tıklayın; Esc demodan çıkar.</p>
+  <div class="grid" id="grid" role="group" aria-label="Sütunlar"></div>
+  <output id="out" aria-live="polite">0 / 12 sütun açık</output>
+<script>
+(function () {
+  var grid = document.getElementById("grid"), out = document.getElementById("out"), on = 0;
+  for (var i = 0; i < 12; i++) {
+    var b = document.createElement("button");
+    b.className = "cell"; b.type = "button"; b.textContent = String(i + 1); b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function (e) {
+      var t = e.currentTarget, v = t.getAttribute("aria-pressed") !== "true";
+      t.setAttribute("aria-pressed", String(v)); on += v ? 1 : -1; out.textContent = on + " / 12 sütun açık";
+    });
+    grid.appendChild(b);
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") parent.postMessage({ type: "pf:demo-exit" }, "*"); });
+  parent.postMessage({ type: "pf:demo-ready" }, "*");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookboxd: Mobil Tasarım Sistemi ve Etkileşimli Prototip</title>
+  <script src="./tailwind.js"></script>
+  <style>
+    /* Editoryal Serif ve Tabular Rakam Sistemi */
+    .font-editorial {
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Gerçek Fiziksel Kitap Cildi (2:3 Oran, Keskin Kağıt Köşesi, Sol Sırt Oluğu) */
+    .book-object {
+      aspect-ratio: 2 / 3;
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.28),
+        0 1px 3px rgba(0, 0, 0, 0.18);
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .book-object::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.26) 0%,
+        rgba(255, 255, 255, 0.16) 3.5%,
+        rgba(0, 0, 0, 0.08) 6.5%,
+        transparent 12%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+    }
+    .book-lift:hover .book-object {
+      transform: translateY(-2px);
+    }
+
+    /* Diva Mode: Organik Calfhair Leopar Paspartu Yüzeyi (Asla metin arkasına gelmez, yalnızca mat/stage olarak kullanılır) */
+    .leopard-mat {
+      background-color: #6b3f1d;
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(12, 10, 8, 0.08) 0%, rgba(12, 10, 8, 0.52) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cdefs%3E%3CradialGradient id='baseGrad' cx='50%25' cy='50%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%239c6834'/%3E%3Cstop offset='100%25' stop-color='%236e431e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='160' height='160' fill='url(%23baseGrad)'/%3E%3Cg fill='%234d2911' opacity='0.65'%3E%3Cpath d='M22,18 C30,14 38,19 36,27 C34,34 23,35 19,28 C16,23 17,20 22,18 Z'/%3E%3Cpath d='M86,14 C96,11 104,17 101,25 C98,32 86,31 83,24 C80,19 82,15 86,14 Z'/%3E%3Cpath d='M138,38 C146,35 152,42 149,49 C145,55 135,53 133,46 Z'/%3E%3Cpath d='M52,56 C63,51 73,58 70,68 C67,76 53,77 48,68 C45,62 47,58 52,56 Z'/%3E%3Cpath d='M114,74 C124,70 132,77 129,86 C125,94 113,93 110,84 Z'/%3E%3Cpath d='M18,96 C28,92 37,98 34,108 C31,116 18,116 14,107 Z'/%3E%3Cpath d='M74,114 C85,109 95,116 92,126 C88,134 74,134 70,124 Z'/%3E%3Cpath d='M134,126 C143,122 151,129 147,138 C143,145 132,144 130,135 Z'/%3E%3C/g%3E%3Cg fill='%23160b06'%3E%3Cpath d='M17,17 C21,11 32,11 37,16 C31,17 23,17 19,23 C16,21 15,19 17,17 Z'/%3E%3Cpath d='M38,21 C41,26 37,35 27,35 C29,31 34,28 35,22 Z'/%3E%3Cpath d='M17,28 C20,29 23,32 22,35 C17,35 14,31 15,28 Z'/%3E%3Cpath d='M81,13 C86,7 98,8 103,14 C97,15 88,15 84,21 Z'/%3E%3Cpath d='M104,19 C106,25 100,33 90,32 C93,28 98,26 100,19 Z'/%3E%3Cpath d='M80,24 C83,25 86,28 84,31 C80,31 77,27 78,24 Z'/%3E%3Cpath d='M132,37 C137,31 147,32 151,38 C146,39 138,39 135,44 Z'/%3E%3Cpath d='M151,44 C153,50 147,56 138,55 C141,51 146,49 148,44 Z'/%3E%3Cpath d='M46,55 C51,48 65,47 72,54 C65,55 54,56 50,63 Z'/%3E%3Cpath d='M73,60 C76,67 69,77 57,76 C60,71 67,68 69,60 Z'/%3E%3Cpath d='M46,67 C50,68 53,72 51,76 C46,75 43,71 44,67 Z'/%3E%3Cpath d='M108,73 C113,66 125,67 131,73 C124,74 115,75 112,81 Z'/%3E%3Cpath d='M132,79 C134,86 127,94 117,93 C120,89 126,86 128,79 Z'/%3E%3Cpath d='M12,95 C17,88 29,88 35,94 C28,95 19,96 16,102 Z'/%3E%3Cpath d='M37,100 C39,107 32,116 21,115 C25,110 31,107 33,100 Z'/%3E%3Cpath d='M68,113 C74,105 88,106 94,113 C87,114 77,115 72,122 Z'/%3E%3Cpath d='M95,119 C97,127 89,135 78,134 C82,129 89,126 91,119 Z'/%3E%3Cpath d='M68,125 C72,126 75,129 73,133 C68,132 65,128 66,125 Z'/%3E%3Cpath d='M129,124 C134,118 145,119 150,125 C144,126 136,127 132,132 Z'/%3E%3Cpath d='M150,131 C151,138 145,145 135,144 C139,140 144,137 146,131 Z'/%3E%3Cellipse cx='58' cy='24' rx='4.5' ry='3.2' transform='rotate(-20 58 24)'/%3E%3Cellipse cx='118' cy='18' rx='4' ry='2.8' transform='rotate(15 118 18)'/%3E%3Cellipse cx='18' cy='62' rx='4.8' ry='3.4' transform='rotate(25 18 62)'/%3E%3Cellipse cx='92' cy='52' rx='4.2' ry='3' transform='rotate(-12 92 52)'/%3E%3Cellipse cx='148' cy='96' rx='4.5' ry='3.2' transform='rotate(18 148 96)'/%3E%3Cellipse cx='50' cy='138' rx='4.6' ry='3.1' transform='rotate(-16 50 138)'/%3E%3Cellipse cx='112' cy='146' rx='4' ry='2.9' transform='rotate(10 112 146)'/%3E%3Cellipse cx='46' cy='96' rx='3.6' ry='2.6'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%, 132px 132px;
+    }
+
+    /* İnce 1px İç Kenar (taste-skill cards.md panel::after kuralı) */
+    .stage-panel {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .stage-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    /* Özel Minimalist Range Slider */
+    input[type="range"].taste-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 24px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].taste-slider::-webkit-slider-runnable-track {
+      height: 2px;
+      background: var(--app-line-strong);
+      border-radius: 999px;
+    }
+    input[type="range"].taste-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--app-accent);
+      margin-top: -6px;
+      border: 2px solid var(--app-bg);
+      transition: transform 150ms ease;
+    }
+    input[type="range"].taste-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .phone-scroll::-webkit-scrollbar {
+      width: 0px;
+      background: transparent;
+    }
+
+    .btn-step {
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+    .btn-step:hover {
+      opacity: 0.92;
+    }
+    .btn-step:active {
+      transform: translateY(1px);
+    }
+  </style>
+
+<style id="pf-demo-fit">
+  /* Portfolyo vitrini (D-53): yalnız tema seçici + telefon; iframe'e sığacak şekilde ölçeklenir. */
+  html, body { background: transparent !important; margin: 0; padding: 0 !important; height: 100%; overflow: hidden; }
+  body > .max-w-4xl { position: absolute; left: 0; top: 0; width: 410px; max-width: none !important; margin: 0 !important; transform-origin: 0 0; }
+  body > .max-w-4xl > * + * { margin-top: 10px !important; }
+  body > .max-w-4xl > div:first-child { flex-direction: row !important; justify-content: center !important; padding-bottom: 0 !important; border: 0 !important; }
+  body > .max-w-4xl > div:first-child > div:first-child { display: none !important; }
+  body > .max-w-4xl > div:first-child button { height: 30px !important; padding: 0 9px !important; font-size: 11px !important; border-radius: 999px !important; }
+  body > .max-w-4xl > div:last-child { display: block !important; }
+  .md\:col-span-5 { display: none !important; }
+  .md\:col-span-7 > div { max-width: 410px !important; box-shadow: none !important; }
+  .phone-scroll { scrollbar-width: none; }
+  .phone-scroll::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen py-6 px-4">
+
+  <div class="max-w-4xl mx-auto space-y-6">
+
+    <!-- Üst Sahne Çubuğu: Yalnızca Tema Seçici ve Hızlı Sayfa Test Anahtarları -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-base font-medium text-[var(--foreground)] tracking-tight">Bookboxd</h1>
+        <p class="text-[13px] text-[var(--muted-foreground)] mt-0.5">
+          Kişisel okuma arşivi, odak ritmi ve baskı kataloğu
+        </p>
+      </div>
+
+      <!-- Swatch Tabanlı Tema Seçici (Sıfır Emoji) -->
+      <div class="flex items-center gap-1.5" role="tablist" aria-label="Tema seçimi">
+        <button onclick="setTheme('night')" id="sw-night" class="px-3 h-9 rounded-lg text-[13px] font-medium border flex items-center gap-2 transition-colors">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#111111] ring-1 ring-white/30 inline-block"></span>
+          <span>Gece kütüphanesi</span>
+        </button>
+        <button onclick="setTheme('paper')" id="sw-paper" class="px-3 h-9 rounded-lg text-[13px] font-medium border flex items-center gap-2 transition-colors">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#EAE6DF] ring-1 ring-black/25 inline-block"></span>
+          <span>Sıcak kağıt</span>
+        </button>
+        <button onclick="setTheme('diva')" id="sw-diva" class="px-3 h-9 rounded-lg text-[13px] font-medium border flex items-center gap-2 transition-colors">
+          <span class="w-2.5 h-2.5 rounded-full leopard-mat ring-1 ring-[#C9A45A]/60 inline-block"></span>
+          <span>Diva mode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Merkez Mobil Çerçeve + Yan İnce Akış Notları -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+
+      <!-- Mobil Cihaz (390px Referans Genişlik) -->
+      <div class="md:col-span-7 flex justify-center">
+        <div class="w-full max-w-[390px] rounded-[40px] p-2.5 bg-[#090909] border border-white/10 shadow-2xl">
+          <div id="phone-viewport" class="rounded-[32px] overflow-hidden flex flex-col h-[740px] relative transition-colors duration-200">
+
+            <!-- Diva Mode İnce Üst Kurdele Şeridi (Yalnızca Diva Mode'da 3px couture kenar) -->
+            <div id="diva-crown" class="h-[3px] w-full leopard-mat hidden shrink-0"></div>
+
+            <!-- Uygulama Üst Başlığı (Sade, gürültüsüz, teknik rozetsiz) -->
+            <header id="app-header" class="h-14 px-5 flex items-center justify-between border-b shrink-0">
+              <span class="font-editorial text-[20px] font-normal tracking-tight">bookboxd</span>
+              <span id="header-meta" class="text-[13px] tabular">2026 · 28 kitap</span>
+            </header>
+
+            <!-- Ana Ekran İçeriği -->
+            <main id="app-main" class="flex-1 overflow-y-auto phone-scroll px-5 py-5">
+              <!-- Sekme içeriği buraya çizilir -->
+            </main>
+
+            <!-- Sessiz Durum Bildirimi (Alt Bar Üstü, Emojisiz) -->
+            <div id="quiet-notice" class="hidden absolute bottom-[68px] left-4 right-4 z-20 px-4 py-3 rounded-xl border text-[13px] flex items-center justify-between shadow-lg">
+              <span id="quiet-notice-text"></span>
+              <button onclick="hideNotice()" aria-label="Bildirimi kapat" class="ml-3 opacity-70 hover:opacity-100">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <!-- Alt Navigasyon (1.5px Monokrom Lucide SVG İkonlar, 44px+ Dokunma Alanı) -->
+            <nav id="app-nav" class="h-[60px] px-3 border-t grid grid-cols-5 items-center shrink-0" aria-label="Ana gezinme">
+              <button onclick="goTab('desk')" data-nav="desk" class="nav-item h-11 flex flex-col items-center justify-center gap-1 relative">
+                <span class="nav-bar absolute top-0 w-5 h-[2px] hidden"></span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span class="text-[11px] font-medium">Başucu</span>
+              </button>
+
+              <button onclick="goTab('catalog')" data-nav="catalog" class="nav-item h-11 flex flex-col items-center justify-center gap-1 relative">
+                <span class="nav-bar absolute top-0 w-5 h-[2px] hidden"></span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <span class="text-[11px] font-medium">Katalog</span>
+              </button>
+
+              <div class="flex justify-center">
+                <button onclick="goTab('log')" id="nav-plus-btn" aria-label="Okuma kaydı ekle" class="w-11 h-9 rounded-lg flex items-center justify-center btn-step">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+              </div>
+
+              <button onclick="goTab('club')" data-nav="club" class="nav-item h-11 flex flex-col items-center justify-center gap-1 relative">
+                <span class="nav-bar absolute top-0 w-5 h-[2px] hidden"></span>
+                <div class="relative">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                  <span id="club-indicator" class="hidden w-1.5 h-1.5 rounded-full absolute -top-0.5 -right-1"></span>
+                </div>
+                <span class="text-[11px] font-medium">Kulüp</span>
+              </button>
+
+              <button onclick="goTab('profile')" data-nav="profile" class="nav-item h-11 flex flex-col items-center justify-center gap-1 relative">
+                <span class="nav-bar absolute top-0 w-5 h-[2px] hidden"></span>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>
+                </svg>
+                <span class="text-[11px] font-medium">Arşiv</span>
+              </button>
+            </nav>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ Sütun: Tasarım Disiplini ve Hızlı Durum Kontrolü -->
+      <div class="md:col-span-5 space-y-6 pt-1">
+        <div class="space-y-2">
+          <h2 class="text-sm font-medium text-[var(--foreground)]">Tasarım sistemi notları</h2>
+          <p class="text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+            Arayüz %92 nötr tutuldu; tüm renk kitap kapaklarından ve ekran başına yalnızca tek bir ana aksiyon butonundan gelir. Kart içinde kart yığınları yerine açık satırlar ve 1px çizgiler kullanıldı.
+          </p>
+          <p class="text-[13px] leading-relaxed text-[var(--muted-foreground)]">
+            <strong class="text-[var(--foreground)] font-medium">Diva mode</strong> aktif olduğunda leopar dokusu asla yazıların arkasına girmez; yalnızca aktif kitabın oturduğu paspartu tablasında ve kütüphane fişinin dış çerçevesinde fiziksel bir malzeme olarak yer alır.
+          </p>
+        </div>
+
+        <!-- Uygulama İçini Kirletmeyen Dış Test Kısayolları -->
+        <div class="pt-4 border-t border-[var(--border)] space-y-3">
+          <div class="flex items-center justify-between text-[13px]">
+            <span class="text-[var(--muted-foreground)]">Sayfa ilerleme testi</span>
+            <span id="ext-page-readout" class="tabular font-medium text-[var(--foreground)]">Sayfa 38 / 160</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setPage(38)" class="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[13px] tabular hover:border-[var(--foreground)] transition-colors">S. 38</button>
+            <button onclick="setPage(52)" class="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[13px] tabular hover:border-[var(--foreground)] transition-colors">S. 52</button>
+            <button onclick="setPage(116)" class="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[13px] tabular hover:border-[var(--foreground)] transition-colors">S. 116</button>
+            <button onclick="setPage(160)" class="h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[13px] tabular hover:border-[var(--foreground)] transition-colors">S. 160</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            45. ve 110. sayfalar geçildiğinde Kulüp sekmesindeki okuma duraklarının kilidi açılır.
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-[var(--border)] space-y-2 text-[13px]">
+          <div class="text-[var(--foreground)] font-medium">Gezinme ipuçları</div>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)]">
+            <li>1. <strong class="text-[var(--foreground)] font-normal">Katalog</strong> sekmesinde Suç ve Ceza baskılarına tıklayarak yayınevi kapağını ve çevirmeni değiştirin.</li>
+            <li>2. Ortadaki <strong class="text-[var(--foreground)] font-normal">+</strong> butonuyla yarım yıldız verin ve Ex-Libris kütüphane fişini inceleyin.</li>
+            <li>3. <strong class="text-[var(--foreground)] font-normal">Arşiv</strong> sekmesinde Dört Favori vitrinini, okuma sıklığı matrisini ve günlüğü görün.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // tasteskill 2.5 Palet Sistemi (%92 Nötr, Tek Vurgu, Kutu İçinde Kutu Yok)
+    const PALETTES = {
+      night: {
+        label: 'Gece kütüphanesi',
+        bg: '#111111',
+        surface: '#1A1A1A',
+        stageBg: '#201F1D',
+        ink: '#F1EFEA',
+        muted: '#8E8B84',
+        line: 'rgba(241, 239, 234, 0.10)',
+        lineStrong: 'rgba(241, 239, 234, 0.20)',
+        accent: '#9FC7B8',
+        accentInk: '#111111',
+        slipBg: '#181816',
+        slipInk: '#F1EFEA'
+      },
+      paper: {
+        label: 'Sıcak kağıt',
+        bg: '#EAE6DF',
+        surface: '#E0DBD2',
+        stageBg: '#D5CFC4',
+        ink: '#1C1A17',
+        muted: '#656058',
+        line: 'rgba(28, 26, 23, 0.11)',
+        lineStrong: 'rgba(28, 26, 23, 0.22)',
+        accent: '#23473B',
+        accentInk: '#F6F4EF',
+        slipBg: '#F5F2EB',
+        slipInk: '#1C1A17'
+      },
+      diva: {
+        label: 'Diva mode',
+        bg: '#0C0A08',
+        surface: '#161310',
+        stageBg: 'leopard',
+        ink: '#F6F2EB',
+        muted: '#948C82',
+        line: 'rgba(246, 242, 235, 0.10)',
+        lineStrong: 'rgba(246, 242, 235, 0.22)',
+        accent: '#C9A45A',
+        accentInk: '#0C0A08',
+        slipBg: '#F6F1E7',
+        slipInk: '#16120E'
+      }
+    };
+
+    const state = {
+      theme: 'diva',
+      tab: 'desk',
+      page: 38,
+      totalPages: 160,
+      speed: 52,
+      sessionOpen: false,
+      sessionRunning: false,
+      seconds: 18 * 60 + 40,
+      sound: 'Yağmur',
+      editionIdx: 0,
+      query: '',
+      addingEdition: false,
+      userEditionSaved: false,
+      logBook: 'Kürk Mantolu Madonna',
+      logAuthor: 'Sabahattin Ali',
+      logPublisher: 'Yapı Kredi Yayınları',
+      rating: 4.5,
+      reread: true,
+      tempo: 'Akıcı',
+      tone: 'Melankolik'
+    };
+
+    let timerHandle = null;
+
+    const EDITIONS = [
+      {
+        publisher: 'İş Bankası Kültür Yayınları',
+        translator: 'Mazlum Beyhan',
+        series: 'Hasan Âli Yücel Klasikleri',
+        pages: 687,
+        isbn: '9789754589023',
+        kind: 'isbank'
+      },
+      {
+        publisher: 'Can Yayınları',
+        translator: 'Ergin Altay',
+        series: 'Klasikler Dizisi',
+        pages: 704,
+        isbn: '9789750719387',
+        kind: 'can'
+      },
+      {
+        publisher: 'İletişim Yayınları',
+        translator: 'Sabri Gürses',
+        series: 'İletişim Klasikleri',
+        pages: 732,
+        isbn: '9789750529818',
+        kind: 'iletisim'
+      }
+    ];
+
+    const FAVORITES = [
+      { title: 'Saatleri Ayarlama Enstitüsü', author: 'A. H. Tanpınar', pub: 'Dergâh', kind: 'dergah' },
+      { title: 'Puslu Kıtalar Atlası', author: 'İ. Oktay Anar', pub: 'İletişim', kind: 'atlas' },
+      { title: 'Kürk Mantolu Madonna', author: 'Sabahattin Ali', pub: 'YKY', kind: 'yky' },
+      { title: 'Suç ve Ceza', author: 'Dostoyevski', pub: 'İş Bankası', kind: 'isbank' }
+    ];
+
+    const CATALOG = [
+      { title: 'İnce Memed 1', author: 'Yaşar Kemal', translator: null, pub: 'Yapı Kredi Yayınları', pages: 436, kind: 'yky_warm' },
+      { title: 'Tutunamayanlar', author: 'Oğuz Atay', translator: null, pub: 'İletişim Yayınları', pages: 724, kind: 'iletisim_dark' },
+      { title: 'Körlük', author: 'José Saramago', translator: 'Işık Ergüden', pub: 'Kırmızı Kedi', pages: 336, kind: 'crimson' },
+      { title: 'Dune', author: 'Frank Herbert', translator: 'Dost Körpe', pub: 'İthaki Yayınları', pages: 712, kind: 'ochre' }
+    ];
+
+    const DIARY = [
+      { date: '19 Kas', title: 'Körlük', meta: 'Kırmızı Kedi · Çev. Işık Ergüden', rating: 4.5, reread: false },
+      { date: '04 Kas', title: 'Puslu Kıtalar Atlası', meta: 'İletişim Yayınları · 238 sayfa', rating: 5.0, reread: true },
+      { date: '21 Eki', title: 'Bülbülü Öldürmek', meta: 'Sel Yayıncılık · Çev. Ülker İnce', rating: 4.0, reread: false },
+      { date: '08 Eki', title: 'Saatleri Ayarlama Enstitüsü', meta: 'Dergâh Yayınları · 382 sayfa', rating: 5.0, reread: false }
+    ];
+
+    // --- SVG YILDIZ ÇİZİCİ (Keskin Geometrik Yarım ve Tam Yıldızlar) ---
+    function svgStars(rating, size = 13) {
+      let out = `<span class="inline-flex items-center gap-0.5 align-middle" aria-label="${rating} yıldız">`;
+      for (let i = 1; i <= 5; i++) {
+        if (rating >= i) {
+          out += `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        } else if (rating >= i - 0.5) {
+          out += `<svg width="${size}" height="${size}" viewBox="0 0 24 24">
+            <defs><linearGradient id="half-${i}-${size}"><stop offset="50%" stop-color="currentColor"/><stop offset="50%" stop-color="currentColor" stop-opacity="0.22"/></linearGradient></defs>
+            <polygon fill="url(#half-${i}-${size})" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>`;
+        } else {
+          out += `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" opacity="0.18"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        }
+      }
+      out += `</span>`;
+      return out;
+    }
+
+    // --- GERÇEK TÜRK YAYINEVİ KAPAK KOMPOZİSYONLARI (2:3 Fiziksel Cilt) ---
+    function renderBookCover(kind, title, author, widthClass = 'w-24') {
+      if (kind === 'yky') {
+        return `
+          <div class="${widthClass} book-object bg-[#141413] text-[#F2EFE9] p-2.5 flex flex-col justify-between select-none">
+            <div class="flex justify-between items-center text-[8px] tracking-widest opacity-65">
+              <span>YKY</span><span>ROMAN</span>
+            </div>
+            <div class="my-auto py-1">
+              <div class="w-full h-9 bg-[#8C2D23] mb-2 flex items-end p-1">
+                <div class="w-4 h-4 rounded-full bg-[#D9B99B] opacity-85"></div>
+              </div>
+              <div class="font-editorial text-[11px] leading-[1.18]">${title}</div>
+              <div class="text-[9px] opacity-65 mt-0.5">${author}</div>
+            </div>
+            <div class="h-[1px] w-full bg-white/20"></div>
+          </div>`;
+      }
+      if (kind === 'isbank') {
+        return `
+          <div class="${widthClass} book-object bg-[#F4F0E6] text-[#1A1917] p-2 flex flex-col justify-between select-none">
+            <div class="border-b border-[#1D3557]/25 pb-1 text-center">
+              <div class="text-[7px] tracking-wider text-[#1D3557] font-semibold">KLASİKLER</div>
+            </div>
+            <div class="text-center my-auto px-0.5">
+              <div class="font-editorial text-[11px] leading-tight font-normal text-[#151515]">${title}</div>
+              <div class="text-[8px] text-[#57534E] mt-1">${author}</div>
+            </div>
+            <div class="h-3.5 bg-[#1D3557] flex items-center justify-center text-[7px] tracking-wider text-[#F4F0E6]">
+              İŞ BANKASI
+            </div>
+          </div>`;
+      }
+      if (kind === 'can') {
+        return `
+          <div class="${widthClass} book-object bg-[#FAF9F6] text-[#18181B] p-2.5 flex flex-col justify-between select-none">
+            <div class="flex items-center justify-between">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#B91C1C]"></span>
+              <span class="text-[8px] font-medium text-[#71717A]">can</span>
+            </div>
+            <div class="my-auto">
+              <div class="font-editorial text-[11px] leading-tight">${title}</div>
+              <div class="text-[8px] text-[#52525B] mt-0.5">${author}</div>
+            </div>
+            <div class="h-6 bg-[#3F3F46]/15 rounded-[1px]"></div>
+          </div>`;
+      }
+      if (kind === 'iletisim' || kind === 'atlas') {
+        return `
+          <div class="${widthClass} book-object bg-[#2A1E1B] text-[#EFEAE2] p-2.5 flex flex-col justify-between select-none">
+            <div class="text-[8px] tracking-wider text-[#C89B6E]">İLETİŞİM</div>
+            <div class="my-auto">
+              <div class="font-editorial text-[11px] leading-tight">${title}</div>
+              <div class="text-[8px] opacity-70 mt-1">${author}</div>
+            </div>
+            <div class="h-1.5 w-8 bg-[#C89B6E]"></div>
+          </div>`;
+      }
+      if (kind === 'dergah') {
+        return `
+          <div class="${widthClass} book-object bg-[#1F2933] text-[#F0ECE1] p-2.5 flex flex-col justify-between select-none">
+            <div class="text-[8px] opacity-60">DERGÂH</div>
+            <div class="my-auto">
+              <div class="font-editorial text-[10.5px] leading-tight">${title}</div>
+              <div class="text-[8px] opacity-70 mt-1">${author}</div>
+            </div>
+            <div class="h-[2px] w-full bg-[#C9A45A]/70"></div>
+          </div>`;
+      }
+      const tones = {
+        yky_warm: ['#4A2518', '#F3EDE4'],
+        iletisim_dark: ['#1E242B', '#E8ECEF'],
+        crimson: ['#6E1A1A', '#F7EFEF'],
+        ochre: ['#5C3D1E', '#F6EFE2']
+      };
+      const [bg, fg] = tones[kind] || ['#262626', '#F4F4F4'];
+      return `
+        <div class="${widthClass} book-object p-2 flex flex-col justify-between select-none" style="background:${bg}; color:${fg}">
+          <div class="h-[1px] w-full bg-current opacity-25"></div>
+          <div class="my-auto">
+            <div class="font-editorial text-[10px] leading-tight">${title}</div>
+            <div class="text-[8px] opacity-75 mt-0.5 truncate">${author}</div>
+          </div>
+          <div class="text-[7px] opacity-60">BASKI</div>
+        </div>`;
+    }
+
+    // --- BİLDİRİM ÇUBUĞU ---
+    function notify(message) {
+      const p = PALETTES[state.theme];
+      const box = document.getElementById('quiet-notice');
+      const txt = document.getElementById('quiet-notice-text');
+      txt.textContent = message;
+      box.style.backgroundColor = p.surface;
+      box.style.color = p.ink;
+      box.style.borderColor = p.lineStrong;
+      box.classList.remove('hidden');
+      clearTimeout(window._noticeTimeout);
+      window._noticeTimeout = setTimeout(hideNotice, 3400);
+    }
+
+    function hideNotice() {
+      document.getElementById('quiet-notice').classList.add('hidden');
+    }
+
+    // --- TEMA UYGULAMA ---
+    function setTheme(key) {
+      state.theme = key;
+      const p = PALETTES[key];
+
+      const vp = document.getElementById('phone-viewport');
+      vp.style.setProperty('--app-bg', p.bg);
+      vp.style.setProperty('--app-accent', p.accent);
+      vp.style.setProperty('--app-line-strong', p.lineStrong);
+      vp.style.backgroundColor = p.bg;
+      vp.style.color = p.ink;
+
+      // Diva Crown (3px zarif üst kurdele)
+      const crown = document.getElementById('diva-crown');
+      if (key === 'diva') crown.classList.remove('hidden');
+      else crown.classList.add('hidden');
+
+      // Header ve Nav
+      const header = document.getElementById('app-header');
+      header.style.borderColor = p.line;
+      document.getElementById('header-meta').style.color = p.muted;
+
+      const nav = document.getElementById('app-nav');
+      nav.style.backgroundColor = p.bg;
+      nav.style.borderColor = p.line;
+
+      // Merkez '+' butonu: ekran sistemine uyumlu tonlama
+      const plusBtn = document.getElementById('nav-plus-btn');
+      plusBtn.style.backgroundColor = p.surface;
+      plusBtn.style.color = p.ink;
+      plusBtn.style.border = `1px solid ${p.lineStrong}`;
+
+      // Üst dış tema anahtarları
+      ['night', 'paper', 'diva'].forEach(k => {
+        const el = document.getElementById('sw-' + k);
+        if (k === key) {
+          el.className = 'px-3 h-9 rounded-lg text-[13px] font-medium border border-[var(--foreground)] bg-[var(--card)] text-[var(--foreground)] flex items-center gap-2 transition-colors';
+        } else {
+          el.className = 'px-3 h-9 rounded-lg text-[13px] font-normal border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center gap-2 transition-colors';
+        }
+      });
+
+      render();
+    }
+
+    function goTab(tabName) {
+      state.tab = tabName;
+      if (tabName === 'club') {
+        document.getElementById('club-indicator').classList.add('hidden');
+      }
+      render();
+    }
+
+    function setPage(val) {
+      const prev = state.page;
+      state.page = parseInt(val, 10);
+      document.getElementById('ext-page-readout').textContent = `Sayfa ${state.page} / ${state.totalPages}`;
+
+      const p = PALETTES[state.theme];
+      const dot = document.getElementById('club-indicator');
+      dot.style.backgroundColor = p.accent;
+
+      if (prev < 45 && state.page >= 45) {
+        notify('Sayfa 45 durağındaki okuma kulübü notları açıldı.');
+        dot.classList.remove('hidden');
+      } else if (prev < 110 && state.page >= 110) {
+        notify('Sayfa 110 durağındaki okuma kulübü notları açıldı.');
+        dot.classList.remove('hidden');
+      } else if (prev < 160 && state.page === 160) {
+        notify('Kitap tamamlandı. Puanlamak için kayıt ekranına geçebilirsiniz.');
+      }
+      render();
+    }
+
+    function toggleSession() {
+      state.sessionOpen = true;
+      state.sessionRunning = !state.sessionRunning;
+      if (state.sessionRunning) {
+        timerHandle = setInterval(() => {
+          state.seconds++;
+          const timerEl = document.getElementById('session-clock');
+          if (timerEl) timerEl.textContent = fmtClock(state.seconds);
+        }, 1000);
+      } else {
+        clearInterval(timerHandle);
+      }
+      render();
+    }
+
+    function fmtClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // --- ANA RENDER ---
+    function render() {
+      const p = PALETTES[state.theme];
+      const main = document.getElementById('app-main');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === state.tab;
+        btn.style.color = active ? p.ink : p.muted;
+        const bar = btn.querySelector('.nav-bar');
+        if (active) {
+          bar.style.backgroundColor = p.accent;
+          bar.classList.remove('hidden');
+        } else {
+          bar.classList.add('hidden');
+        }
+      });
+
+      if (state.tab === 'desk') main.innerHTML = viewDesk(p);
+      else if (state.tab === 'catalog') main.innerHTML = viewCatalog(p);
+      else if (state.tab === 'log') main.innerHTML = viewLog(p);
+      else if (state.tab === 'club') main.innerHTML = viewClub(p);
+      else if (state.tab === 'profile') main.innerHTML = viewProfile(p);
+    }
+
+    // 1. BAŞUCU (Sahne Matı + Tekil Ana Aksiyon + Açık Satırlar)
+    function viewDesk(p) {
+      const remaining = Math.max(0, state.totalPages - state.page);
+      const minsLeft = Math.round((remaining / state.speed) * 60);
+      const estimateText = remaining === 0
+        ? 'Son sayfaya ulaşıldı'
+        : `${remaining} sayfa kaldı · Günde 25 dk ile ${Math.max(1, Math.ceil(minsLeft / 25))} günde biter`;
+
+      // Diva mode'da paspartu leopar matı yalnızca kitabın arkasındaki sahnede kullanılır (yazısız!)
+      const stageStyle = p.stageBg === 'leopard' ? '' : `background-color:${p.stageBg};`;
+      const stageClass = p.stageBg === 'leopard' ? 'leopard-mat' : '';
+
+      return `
+        <div class="space-y-6">
+
+          <!-- Kitap Sahnesi (cards.md: panel > fiziksel nesne, üzerinde asla metin yok) -->
+          <div class="space-y-4">
+            <div class="stage-panel ${stageClass} py-6 flex justify-center items-center" style="${stageStyle}">
+              ${renderBookCover('yky', 'Kürk Mantolu Madonna', 'Sabahattin Ali', 'w-[104px]')}
+            </div>
+
+            <!-- Kitap Başlığı ve Baskı Bilgisi (Doğrudan zemin üzerinde, kutusuz) -->
+            <div class="flex items-baseline justify-between gap-4">
+              <div>
+                <h2 class="font-editorial text-[21px] leading-snug font-normal">Kürk Mantolu Madonna</h2>
+                <p class="text-[14px] mt-0.5" style="color:${p.muted}">Sabahattin Ali · Yapı Kredi Yayınları</p>
+              </div>
+              <span class="text-[14px] tabular shrink-0" style="color:${p.muted}">%${Math.round((state.page / state.totalPages) * 100)}</span>
+            </div>
+
+            <!-- Hızlı Sayfa İlerleme Çubuğu -->
+            <div class="space-y-1.5 pt-1">
+              <input type="range" min="1" max="${state.totalPages}" value="${state.page}"
+                     aria-label="Okunan sayfa"
+                     oninput="setPage(this.value)"
+                     class="taste-slider" />
+              <div class="flex items-center justify-between text-[13px] tabular">
+                <span>Sayfa ${state.page} / ${state.totalPages}</span>
+                <span style="color:${p.muted}">${estimateText}</span>
+              </div>
+            </div>
+
+            <!-- Ekranın Tek Dolgulu Ana Butonu (system.md: One primary button per view) -->
+            ${remaining === 0 ? `
+              <button onclick="goTab('log')" class="w-full h-11 rounded-lg text-[15px] font-medium flex items-center justify-center gap-2 btn-step"
+                      style="background:${p.accent}; color:${p.accentInk}">
+                <span>Günlüğe kaydet ve puanla</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            ` : `
+              <button onclick="toggleSession()" class="w-full h-11 rounded-lg text-[15px] font-medium flex items-center justify-center gap-2.5 btn-step"
+                      style="background:${p.accent}; color:${p.accentInk}">
+                ${state.sessionRunning ? `
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+                  <span>Odak seansını duraklat · <span id="session-clock" class="tabular">${fmtClock(state.seconds)}</span></span>
+                ` : `
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span>Odak seansı başlat</span>
+                `}
+              </button>
+            `}
+
+            ${state.sessionOpen ? `
+              <!-- Açık Odak Seansı Satırı (Ekstra iç kutu yok, 1px üst çizgiyle ayrılır) -->
+              <div class="pt-3 border-t flex items-center justify-between text-[13px]" style="border-color:${p.line}">
+                <div class="flex items-center gap-3">
+                  ${['Yağmur', 'Kütüphane', 'Şömine', 'Sessiz'].map(snd => `
+                    <button onclick="state.sound='${snd}'; render();"
+                            class="transition-colors ${state.sound === snd ? 'font-medium underline underline-offset-4' : ''}"
+                            style="color:${state.sound === snd ? p.ink : p.muted}">
+                      ${snd}
+                    </button>
+                  `).join('')}
+                </div>
+                <span class="tabular" style="color:${p.muted}">${state.speed} s/sa</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Bu Haftanın Okuma Ritmi (1px kuralıyla ayrılmış açık satır) -->
+          <section class="pt-5 border-t space-y-3" style="border-color:${p.line}">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-[15px] font-medium">Haftalık ritim</h3>
+              <span class="text-[13px] tabular" style="color:${p.muted}">5 / 5 gün</span>
+            </div>
+            <div class="grid grid-cols-7 gap-2">
+              ${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((d, i) => {
+                const done = i <= 4 || state.page > 38;
+                return `
+                  <div class="space-y-1.5 text-center">
+                    <div class="h-1.5 rounded-full" style="background:${done ? p.ink : p.lineStrong}; opacity:${done ? (i === 4 ? '1' : '0.65') : '0.45'}"></div>
+                    <div class="text-[12px]" style="color:${p.muted}">${d}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Altı Çizilen Cümle (Kutusuz, saf tipografik editoryal alıntı) -->
+          <section class="pt-5 border-t space-y-2" style="border-color:${p.line}">
+            <p class="font-editorial italic text-[16px] leading-[1.6]">
+              “Dünya bir düştür, evet, ama bu düşü gören kimdir?”
+            </p>
+            <div class="text-[13px]" style="color:${p.muted}">
+              Puslu Kıtalar Atlası, sayfa 14
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    // 2. TÜRKİYE KATALOĞU VE BASKI SEÇİCİ (Açık .rows düzeni)
+    function viewCatalog(p) {
+      const ed = EDITIONS[state.editionIdx];
+      const list = CATALOG.filter(item =>
+        item.title.toLowerCase().includes(state.query.toLowerCase()) ||
+        item.author.toLowerCase().includes(state.query.toLowerCase())
+      );
+
+      return `
+        <div class="space-y-6">
+
+          <!-- Arama Alanı + Barkod Butonu (44px yükseklik) -->
+          <div class="flex items-center gap-2">
+            <label for="cat-search" class="sr-only">Kitap veya ISBN ara</label>
+            <input id="cat-search" type="search"
+                   value="${state.query}"
+                   oninput="state.query=this.value; render();"
+                   placeholder="Kitap, yazar, çevirmen veya ISBN"
+                   class="flex-1 h-11 px-3.5 rounded-lg text-[15px] border focus:outline-none"
+                   style="background:${p.surface}; color:${p.ink}; border-color:${p.lineStrong}" />
+            <button onclick="state.addingEdition = !state.addingEdition; render();"
+                    aria-label="Yeni baskı veya barkod ekle"
+                    class="h-11 px-3.5 rounded-lg border text-[13px] font-medium flex items-center gap-1.5 shrink-0 btn-step"
+                    style="background:${p.surface}; color:${p.ink}; border-color:${p.lineStrong}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M3 5v14M8 5v14M12 5v14M17 5v14M21 5v14"/>
+              </svg>
+              <span>Baskı ekle</span>
+            </button>
+          </div>
+
+          ${state.addingEdition ? `
+            <div class="p-4 rounded-xl border space-y-3" style="background:${p.surface}; border-color:${p.lineStrong}">
+              <div class="text-[15px] font-medium">Eksik Türkçe baskı ekle</div>
+              <p class="text-[13px] leading-relaxed" style="color:${p.muted}">
+                Barkodu okutulan yeni baskı kişisel kütüphanende hemen görünür; kütüphaneci kontrolünden sonra ortak kataloğa eklenir.
+              </p>
+              <button onclick="state.userEditionSaved=true; state.addingEdition=false; notify('Aylak Adam (1959 Varlık baskısı) rafına eklendi.'); render();"
+                      class="w-full h-10 rounded-lg text-[14px] font-medium btn-step"
+                      style="background:${p.accent}; color:${p.accentInk}">
+                Aylak Adam (Varlık, 1959) baskısını ekle
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Seçili Eser: Suç ve Ceza Baskı & Çevirmen Karşılaştırması -->
+          <section class="space-y-4">
+            <div class="flex gap-4 items-start">
+              ${renderBookCover(ed.kind, 'Suç ve Ceza', 'Dostoyevski', 'w-[84px] shrink-0')}
+              <div class="space-y-1 min-w-0 pt-0.5">
+                <h2 class="font-editorial text-[19px] leading-snug">Suç ve Ceza</h2>
+                <p class="text-[14px]">${ed.publisher}</p>
+                <p class="text-[13px]" style="color:${p.muted}">Çeviren: ${ed.translator}</p>
+                <p class="text-[13px] tabular" style="color:${p.muted}">${ed.pages} sayfa · ISBN ${ed.isbn}</p>
+              </div>
+            </div>
+
+            <!-- Baskı Satırları (.rows: 1px çizgili açık satır listesi) -->
+            <div class="border-t" style="border-color:${p.line}">
+              ${EDITIONS.map((item, idx) => {
+                const selected = idx === state.editionIdx;
+                return `
+                  <button onclick="state.editionIdx=${idx}; render();"
+                          class="w-full py-3 border-b flex items-center justify-between text-left transition-colors"
+                          style="border-color:${p.line}">
+                    <div>
+                      <div class="text-[14px] ${selected ? 'font-medium' : 'font-normal'}">${item.publisher}</div>
+                      <div class="text-[13px]" style="color:${p.muted}">Çev. ${item.translator} · ${item.series}</div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <span class="text-[13px] tabular" style="color:${p.muted}">${item.pages} s.</span>
+                      <span class="w-4 h-4 rounded-full border flex items-center justify-center"
+                            style="border-color:${selected ? p.accent : p.lineStrong}">
+                        ${selected ? `<span class="w-2 h-2 rounded-full" style="background:${p.accent}"></span>` : ''}
+                      </span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Diğer Katalog Kayıtları -->
+          <section class="space-y-2">
+            <h3 class="text-[14px] font-medium" style="color:${p.muted}">Katalogdaki diğer eserler</h3>
+            <div class="border-t" style="border-color:${p.line}">
+              ${state.userEditionSaved ? `
+                <div class="py-3 border-b flex items-center justify-between gap-3" style="border-color:${p.line}">
+                  <div>
+                    <div class="text-[15px] font-medium">Aylak Adam</div>
+                    <div class="text-[13px]" style="color:${p.muted}">Yusuf Atılgan · Varlık Yayınları, 1959</div>
+                  </div>
+                  <span class="text-[12px]" style="color:${p.muted}">Kişisel raf</span>
+                </div>
+              ` : ''}
+              ${list.map(b => `
+                <div class="py-3 border-b flex items-center justify-between gap-3" style="border-color:${p.line}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${renderBookCover(b.kind, b.title, b.author, 'w-10 shrink-0')}
+                    <div class="min-w-0">
+                      <div class="text-[15px] font-medium truncate">${b.title}</div>
+                      <div class="text-[13px] truncate" style="color:${p.muted}">
+                        ${b.author}${b.translator ? ` · Çev. ${b.translator}` : ''}
+                      </div>
+                      <div class="text-[12px] tabular" style="color:${p.muted}">${b.pub} · ${b.pages} s.</div>
+                    </div>
+                  </div>
+                  <button onclick="state.logBook='${b.title}'; state.logAuthor='${b.author}'; state.logPublisher='${b.pub}'; goTab('log');"
+                          class="h-9 px-3 rounded-lg border text-[13px] shrink-0 btn-step"
+                          style="border-color:${p.lineStrong}; color:${p.ink}">
+                    Kaydet
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    // 3. OKUMA KAYDI VE EX-LIBRIS KÜTÜPHANE FİŞİ
+    function viewLog(p) {
+      const matClass = p.stageBg === 'leopard' ? 'leopard-mat p-3.5' : 'p-3.5';
+      const matStyle = p.stageBg === 'leopard' ? '' : `background:${p.stageBg}`;
+
+      return `
+        <div class="space-y-6">
+
+          <!-- Başlık -->
+          <div class="flex items-baseline justify-between border-b pb-4" style="border-color:${p.line}">
+            <div>
+              <h2 class="font-editorial text-[20px]">${state.logBook}</h2>
+              <p class="text-[13px] mt-0.5" style="color:${p.muted}">${state.logPublisher}</p>
+            </div>
+            <button onclick="state.reread = !state.reread; render();"
+                    class="text-[13px] flex items-center gap-1.5"
+                    style="color:${state.reread ? p.ink : p.muted}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+              </svg>
+              <span>${state.reread ? 'Yeniden okuma' : 'İlk okuma'}</span>
+            </button>
+          </div>
+
+          <!-- Yarım Yıldız Derecelendirme -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="star-range" class="text-[14px]">Değerlendirme</label>
+              <div class="flex items-center gap-2 tabular text-[14px]">
+                <span style="color:${p.ink}">${svgStars(state.rating, 15)}</span>
+                <span style="color:${p.muted}">${state.rating.toFixed(1)}</span>
+              </div>
+            </div>
+            <input id="star-range" type="range" min="0.5" max="5.0" step="0.5" value="${state.rating}"
+                   oninput="state.rating=parseFloat(this.value); render();"
+                   class="taste-slider" />
+          </div>
+
+          <!-- Tempo ve Ton Seçimi (Açık satır seçiciler) -->
+          <div class="space-y-3 pt-2 border-t" style="border-color:${p.line}">
+            <div class="flex items-center justify-between text-[14px]">
+              <span style="color:${p.muted}">Tempo</span>
+              <div class="flex gap-1.5">
+                ${['Akıcı', 'Dengeli', 'Ağır'].map(t => `
+                  <button onclick="state.tempo='${t}'; render();"
+                          class="px-2.5 h-8 rounded-md text-[13px] border transition-colors"
+                          style="background:${state.tempo === t ? p.surface : 'transparent'}; border-color:${state.tempo === t ? p.ink : p.line}; color:${state.tempo === t ? p.ink : p.muted}">
+                    ${t}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[14px]">
+              <span style="color:${p.muted}">Atmosfer</span>
+              <div class="flex gap-1.5">
+                ${['Melankolik', 'Çarpıcı', 'Yalın'].map(m => `
+                  <button onclick="state.tone='${m}'; render();"
+                          class="px-2.5 h-8 rounded-md text-[13px] border transition-colors"
+                          style="background:${state.tone === m ? p.surface : 'transparent'}; border-color:${state.tone === m ? p.ink : p.line}; color:${state.tone === m ? p.ink : p.muted}">
+                    ${m}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Tekil Ana Aksiyon -->
+          <button onclick="notify('Okuma günlüğüne kaydedildi.')"
+                  class="w-full h-11 rounded-lg text-[15px] font-medium btn-step"
+                  style="background:${p.accent}; color:${p.accentInk}">
+            Günlüğe kaydet
+          </button>
+
+          <!-- Ex-Libris Kütüphane Fişi: Paspartu Çerçeve Üzerinde Düz Kağıt Fiş (Yazı asla desene değmez!) -->
+          <section class="pt-4 border-t space-y-3" style="border-color:${p.line}">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-[14px] font-medium">Kütüphane ödünç fişi</h3>
+              <span class="text-[13px]" style="color:${p.muted}">Paylaşım kartı</span>
+            </div>
+
+            <div class="stage-panel ${matClass}" style="${matStyle}">
+              <div class="rounded-[6px] p-4 space-y-3.5 shadow-md"
+                   style="background:${p.slipBg}; color:${p.slipInk}">
+                <div class="flex items-start justify-between border-b pb-2.5" style="border-color:rgba(128,128,128,0.22)">
+                  <div>
+                    <div class="font-editorial text-[17px] leading-snug">${state.logBook}</div>
+                    <div class="text-[12px] opacity-65 mt-0.5">${state.logPublisher}</div>
+                  </div>
+                  <div class="pt-0.5">${svgStars(state.rating, 12)}</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 text-[12px] tabular border-b pb-2.5" style="border-color:rgba(128,128,128,0.22)">
+                  <div>
+                    <div class="opacity-55">Tarih</div>
+                    <div class="mt-0.5 font-medium">24 Kas 2026</div>
+                  </div>
+                  <div>
+                    <div class="opacity-55">Nitelik</div>
+                    <div class="mt-0.5 font-medium">${state.tempo}, ${state.tone.toLowerCase()}</div>
+                  </div>
+                  <div>
+                    <div class="opacity-55">Okuma hızı</div>
+                    <div class="mt-0.5 font-medium">${state.speed} s/sa</div>
+                  </div>
+                </div>
+
+                <p class="font-editorial italic text-[14px] leading-relaxed">
+                  “İnsanların birbirini tanıması ne kadar güç, diye düşündüm.”
+                </p>
+
+                <div class="flex items-center justify-between text-[12px] opacity-60 pt-0.5">
+                  <span>${state.reread ? 'İkinci okuma' : 'İlk okuma'}</span>
+                  <span>bookboxd.app/salih</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    // 4. ORTAK OKUMA DURAKLARI (İlerleme Kilitli, Sıfır Sohbet Gürültüsü)
+    function viewClub(p) {
+      const stops = [
+        {
+          page: 45,
+          heading: 'Sayfa 45 durağı',
+          subtitle: 'Raif Efendi ve defterin açılışı',
+          notes: [
+            { reader: 'Zeynep', pageRef: 's. 39', body: 'Raif Efendi’nin sessizliği zayıflıktan değil, dış dünyaya duyduğu mesafeden geliyor. İlk kırk sayfa çok duru.' },
+            { reader: 'Kerem', pageRef: 's. 44', body: 'Çekmecedeki defterin bulunuşuyla anlatının tonu bir anda değişti. Berlin bölümüne şimdi geçiyorum.' }
+          ]
+        },
+        {
+          page: 110,
+          heading: 'Sayfa 110 durağı',
+          subtitle: 'Berlin sanat galerisi ve Maria Puder',
+          notes: [
+            { reader: 'Deniz', pageRef: 's. 88', body: 'Maria Puder’in kendi bağımsızlığını savunduğu diyaloglar yazıldığı yıla göre inanılmaz modern.' },
+            { reader: 'Zeynep', pageRef: 's. 104', body: 'Yılbaşı gecesi yürüyüşündeki atmosfer tasviri kitabın zirvesi olabilir.' }
+          ]
+        },
+        {
+          page: 160,
+          heading: 'Son sayfa durağı',
+          subtitle: 'Defterin kapanışı',
+          notes: [
+            { reader: 'Kerem', pageRef: 's. 160', body: 'İstasyondaki son karşılaşma ve sonrasında gelen sessizlik uzun süre akıldan çıkmayacak.' }
+          ]
+        }
+      ];
+
+      return `
+        <div class="space-y-5">
+          <div class="border-b pb-4 space-y-1" style="border-color:${p.line}">
+            <h2 class="font-editorial text-[20px]">Kürk Mantolu Madonna</h2>
+            <p class="text-[14px]" style="color:${p.muted}">
+              Kasım ortak okuması · Şu an ${state.page}. sayfadasın
+            </p>
+          </div>
+
+          <div class="divide-y" style="border-color:${p.line}">
+            ${stops.map(st => {
+              const open = state.page >= st.page;
+              return `
+                <section class="py-4 first:pt-0 space-y-3" style="border-color:${p.line}">
+                  <div class="flex items-baseline justify-between gap-3">
+                    <div>
+                      <h3 class="text-[15px] font-medium">${st.heading}</h3>
+                      <p class="text-[13px]" style="color:${p.muted}">${st.subtitle}</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[13px] tabular shrink-0"
+                          style="color:${open ? p.ink : p.muted}">
+                      ${open ? `
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                        <span>Açık</span>
+                      ` : `
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Sayfa ${st.page}</span>
+                      `}
+                    </span>
+                  </div>
+
+                  ${open ? `
+                    <div class="space-y-3 pt-1">
+                      ${st.notes.map(n => `
+                        <div class="pl-3 border-l space-y-1" style="border-color:${p.lineStrong}">
+                          <div class="text-[13px] flex items-center justify-between">
+                            <span class="font-medium">${n.reader}</span>
+                            <span class="tabular" style="color:${p.muted}">${n.pageRef}</span>
+                          </div>
+                          <p class="text-[14px] leading-relaxed">${n.body}</p>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <p class="text-[13px] py-2" style="color:${p.muted}">
+                      Bu duraktaki ${st.notes.length} okur notu ${st.page - state.page} sayfa sonra açılır.
+                    </p>
+                  `}
+                </section>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. KİŞİSEL ARŞİV / PROFİL (Dört Favori + Okuma Sıklığı + Günlük)
+    function viewProfile(p) {
+      // Mürekkep opaklık kademeleri; yalnızca son gün tekil vurgu rengini alır (cards.md kuralı)
+      const cells = [0,1,2,3,2,1,2, 1,0,2,3,2,2,1, 0,2,3,1,2,3,2, 2,1,3,2,3,2,4];
+
+      return `
+        <div class="space-y-6">
+
+          <!-- Kimlik Satırı -->
+          <div class="flex items-baseline justify-between border-b pb-4" style="border-color:${p.line}">
+            <div>
+              <h2 class="font-editorial text-[21px]">Salih</h2>
+              <p class="text-[14px] mt-0.5 tabular" style="color:${p.muted}">28 kitap · 8.420 sayfa okundu</p>
+            </div>
+            <span class="text-[13px]" style="color:${p.muted}">@salih</span>
+          </div>
+
+          <!-- Dört Favori Vitrini (Eşit kenarlar, 2:3 fiziksel kapaklar, başlık altı açıklaması yok) -->
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-[15px] font-medium">Dört favori</h3>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+              ${FAVORITES.map(b => `
+                <div class="book-lift">
+                  ${renderBookCover(b.kind, b.title, b.author, 'w-full')}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Okuma Sıklığı Matrisi (Tek vurgu bugünün hücresinde, diğerleri mürekkep tonu) -->
+          <section class="pt-5 border-t space-y-3" style="border-color:${p.line}">
+            <div class="flex items-baseline justify-between">
+              <h3 class="text-[15px] font-medium">Son dört hafta</h3>
+              <span class="text-[13px] tabular" style="color:${p.muted}">Ortalama ${state.speed} s/sa</span>
+            </div>
+            <div class="grid gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));">
+              ${cells.map(lvl => {
+                if (lvl === 4) {
+                  return `<div class="h-3.5 rounded-[2px]" style="background:${p.accent}" title="Bugün"></div>`;
+                }
+                const op = lvl === 0 ? '0.08' : lvl === 1 ? '0.24' : lvl === 2 ? '0.46' : '0.75';
+                return `<div class="h-3.5 rounded-[2px]" style="background:${p.ink}; opacity:${op}"></div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Kronolojik Okuma Günlüğü (Diary .rows) -->
+          <section class="pt-5 border-t space-y-2" style="border-color:${p.line}">
+            <h3 class="text-[15px] font-medium pb-1">Okuma günlüğü</h3>
+            <div class="border-t" style="border-color:${p.line}">
+              ${DIARY.map(d => `
+                <div class="py-3 border-b flex items-center justify-between gap-3" style="border-color:${p.line}">
+                  <div class="flex items-baseline gap-3 min-w-0">
+                    <span class="text-[13px] tabular w-12 shrink-0" style="color:${p.muted}">${d.date}</span>
+                    <div class="min-w-0">
+                      <div class="text-[15px] font-medium truncate flex items-center gap-1.5">
+                        <span class="truncate">${d.title}</span>
+                        ${d.reread ? `
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" style="color:${p.muted}">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                          </svg>` : ''}
+                      </div>
+                      <div class="text-[13px] truncate" style="color:${p.muted}">${d.meta}</div>
+                    </div>
+                  </div>
+                  <div class="shrink-0" style="color:${p.ink}">${svgStars(d.rating, 12)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Veri Taşınabilirliği (Sade metin aksiyonları) -->
+          <section class="pt-2 flex items-center justify-between text-[13px]">
+            <button onclick="notify('1000Kitap ve Goodreads CSV içe aktarma sihirbazı hazır.')"
+                    class="underline underline-offset-4 hover:opacity-80" style="color:${p.muted}">
+              CSV içe aktar (1000Kitap, Goodreads)
+            </button>
+            <button onclick="notify('Arşiv yedeği dışa aktarıldı.')"
+                    class="underline underline-offset-4 hover:opacity-80" style="color:${p.muted}">
+              Yedeği indir
+            </button>
+          </section>
+
+        </div>
+      `;
+    }
+
+    // Başlangıç
+    setTheme('diva');
+  </script>
+
+<script>
+  (function () {
+    var box = document.querySelector("body > .max-w-4xl");
+    function fit() {
+      var w = box.offsetWidth, h = box.offsetHeight;
+      var s = Math.min(window.innerWidth / w, window.innerHeight / h);
+      var x = (window.innerWidth - w * s) / 2, y = (window.innerHeight - h * s) / 2;
+      box.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+    }
+    window.addEventListener("resize", fit);
+    fit();
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      fit();
+      try { window.parent.postMessage({ type: "pf:demo-ready" }, "*"); } catch (e) {}
+    }); });
+  })();
+</script>
+</body>
+</html>

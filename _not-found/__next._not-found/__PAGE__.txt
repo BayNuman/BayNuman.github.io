@@ -1,0 +1,34 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1_5pezozxzupo.js"
+3:"/_next/static/chunks/1604r0c_vol0b.js"
+4:I[22016,["$2","$3"],""]
+5:"PreferenceToggles"
+6:I[18179,["$2","$3"],"$5"]
+7:I[39756,["$2","$3"],"default"]
+8:I[37457,["$2","$3"],"default"]
+9:"GlobalCanvasLoader"
+a:I[37417,["$2","$3"],"$9"]
+b:I[57458,["$2","$3"],"ReturnReflex"]
+c:I[32047,["$2","$3"],"PageCurtain"]
+13:I[97367,["$2","$3"],"OutletBoundary"]
+14:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[97367,["$2","$3"],"$17"]
+19:"MetadataBoundary"
+1a:I[97367,["$2","$3"],"$19"]
+:HL["/_next/static/chunks/3jt3t44evponm.css","style"]
+e:X
+11:X
+11:C
+12:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:props:children:0:props:children:2:props:notFound:0:1:props:style","children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:props:children:0:props:children:2:props:notFound:0:1:props:children:props:children:1:props:style","children":404}],["$","div",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:props:children:0:props:children:2:props:notFound:0:1:props:children:props:children:2:props:style","children":["$","h2",null,{"style":"$0:t:t:d:r:props:children:1:props:children:1:props:children:props:children:0:props:children:2:props:notFound:0:1:props:children:props:children:2:props:children:props:style","children":"This page could not be found."}]}]]}]}]],null,["$","$L13",null,{"children":["$","$14",null,{"name":"Next.MetadataOutlet","children":"$@15"}]}]]}],"p":"$@16","v":null,"s":"$e"}}]]
+f:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}]}]]}],"p":"$@10","v":"$11","s":"$e"},"c":"$Q12"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3jt3t44evponm.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1_5pezozxzupo.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/1604r0c_vol0b.js","async":true}]],["$","html",null,{"lang":"tr","data-eco":"shell","className":"tvED4q_variable _293wq_variable X3EB7G_variable tKFaEa_variable","suppressHydrationWarning":true,"children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){var d=document.documentElement;try{var t=localStorage.getItem(\"pf:theme\");if(t===\"light\"||t===\"dark\")d.setAttribute(\"data-theme\",t);var m=localStorage.getItem(\"pf:motion\");if(m===\"reduce\"||m===\"full\")d.setAttribute(\"data-motion\",m)}catch(e){}try{var p=location.pathname.split(\"/\"),i=p[1]===\"lab\"||p[1]===\"isler\"?p[2]:\"\";d.setAttribute(\"data-eco\",[\"shell\",\"calibration-editorial\",\"calibration-telemetry\",\"backup\",\"bookboxd\",\"clipra\",\"fethi\",\"perde\",\"rezervasyon\",\"zink\"].indexOf(i)>-1?i:\"shell\")}catch(e){}})()"}}]}],["$","body",null,{"children":["$","div",null,{"id":"pf-root","children":[["$","div",null,{"className":"pf-shell","children":[["$","div",null,{"id":"pf-backdrop","className":"pf-backdrop","aria-hidden":"true"}],["$","header",null,{"className":"pf-topbar","children":["$","div",null,{"className":"pf-topbar__inner","children":[["$","$L4",null,{"href":"/","className":"pf-wordmark","children":"Salih Dağlı"}],["$","nav",null,{"aria-label":"Ana gezinme","className":"pf-nav pf-nav--bar","children":["$","ul",null,{"children":[["$","li","/#isler",{"children":["$","$L4",null,{"href":"/#isler","children":"İşler"}]}],["$","li","/#hakkimda",{"children":["$","$L4",null,{"href":"/#hakkimda","children":"Hakkımda"}]}],["$","li","/#iletisim",{"children":["$","$L4",null,{"href":"/#iletisim","children":"İletişim"}]}]]}]}],["$","$L6",null,{"children":["$","nav",null,{"aria-label":"Ana gezinme","className":"pf-nav pf-nav--panel","children":["$","ul",null,{"children":[["$","li","/#isler",{"children":["$","$L4",null,{"href":"/#isler","children":"İşler"}]}],["$","li","/#hakkimda",{"children":["$","$L4",null,{"href":"/#hakkimda","children":"Hakkımda"}]}],["$","li","/#iletisim",{"children":["$","$L4",null,{"href":"/#iletisim","children":"İletişim"}]}]]}]}]}]]}]}],["$","$L7",null,{"parallelRouterKey":"children","template":["$","$L8",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],["$","$La",null,{}],["$","$Lb",null,{}],["$","$Lc",null,{}]]}]}]]}]]}],"p":"$@d","v":null,"s":"$e"},"c":"$Qf"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L18",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L1a",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$14",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Salih Dağlı — Portfolyo"}],["$","meta","1",{"name":"description","content":"Salih Dağlı — Bilgisayar Mühendisliği öğrencisi; seçilmiş yazılım, arayüz ve 3D işleri."}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1b","v":null,"s":"$e"}},"a":"$@1c","u":"$@1d","b":"rxE0dWXklmp88zb4NRc71"}
+15:null
+e:300
+1d:true
+e:C
+1c:0
+10:"$undefined"
+d:"$undefined"
+1b:"$undefined"
+16:"$undefined"
